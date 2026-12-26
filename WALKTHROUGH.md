@@ -37,3 +37,10 @@ These are estimates. I have only load-tested 500 clients on one machine (p99 23 
 4. **Database:** the leaderboard sums all predictions after every over, and a single row lock serialises picks in a
    rush before an over. Fix: a Redis sorted set for points, and queue picks with a server-side cutoff.
 5. **The single VM** in this deploy is a single point of failure. 100k needs a managed load balancer and database.
+
+## About the live deployment
+- Runs on Render free tier with Supabase Postgres, as one instance without Redis.
+  The 2-instance Redis setup was tested locally, not on the live link.
+- Balls and chat are kept for 2 days because of free database limits.
+- AI uses a free Gemini key. When the daily limit is reached, commentary,
+  Ask and moderation fall back to built-in rules.
