@@ -44,3 +44,6 @@ These are estimates. I have only load-tested 500 clients on one machine (p99 23 
 - Balls and chat are kept for 2 days because of free database limits.
 - AI uses a free Gemini key. When the daily limit is reached, commentary,
   Ask and moderation fall back to built-in rules.
+
+- Live load test with 50 clients (10 reconnecting): no missed balls.
+  Delivery p50 450 ms, p99 1437 ms, max 2768 ms, measured from one laptop.
