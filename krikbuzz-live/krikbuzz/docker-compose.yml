@@ -1,0 +1,47 @@
+x-app: &app
+  build: .
+  restart: always
+  environment:
+    DATABASE_URL: postgres://kb:${POSTGRES_PASSWORD}@postgres:5432/kb
+    REDIS_URL: redis://redis:6379
+    JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET}
+    ADMIN_EMAIL: ${ADMIN_EMAIL}
+    ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+    ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+    LLM_PROVIDER: ${LLM_PROVIDER:-}
+    LLM_API_KEY: ${LLM_API_KEY:-}
+    LLM_BASE_URL: ${LLM_BASE_URL:-}
+    LLM_MODEL: ${LLM_MODEL:-}
+  depends_on:
+    postgres: { condition: service_healthy }
+    redis: { condition: service_started }
+  healthcheck:
+    test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3000/api/health"]
+    interval: 15s
+  logging: &logs
+    options: { max-size: "10m", max-file: "3" }
+
+services:
+  app1: *app
+  app2: *app
+  postgres:
+    image: postgres:16-alpine
+    restart: always
+    environment: { POSTGRES_USER: kb, POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}", POSTGRES_DB: kb }
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck: { test: ["CMD", "pg_isready", "-U", "kb"], interval: 5s }
+    logging: *logs
+  redis:
+    image: redis:7-alpine
+    restart: always
+    command: ["redis-server", "--save", "", "--maxmemory", "128mb"]
+    logging: *logs
+  caddy:
+    image: caddy:2-alpine
+    restart: always
+    ports: ["80:80", "443:443"]
+    environment: { SITE_ADDRESS: "${SITE_ADDRESS:-:80}" }
+    volumes: [./Caddyfile:/etc/caddy/Caddyfile:ro, caddydata:/data]
+    depends_on: [app1, app2]
+    logging: *logs
+volumes: { pgdata: {}, caddydata: {} }

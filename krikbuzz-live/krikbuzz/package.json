@@ -1,0 +1,21 @@
+{
+  "name": "krikbuzz-live",
+  "version": "1.0.0",
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test --test-concurrency=1 test/*.test.js",
+    "loadtest": "node scripts/loadtest.js"
+  },
+  "dependencies": {
+    "@electric-sql/pglite": "^0.6.4",
+    "ioredis": "^6.2.0",
+    "pg": "^8.23.1",
+    "web-push": "^4.0.0",
+    "ws": "^8.23.4"
+  }
+}

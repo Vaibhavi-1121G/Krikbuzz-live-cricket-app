@@ -1,0 +1,8 @@
+{$SITE_ADDRESS} {
+  reverse_proxy app1:3000 app2:3000 {
+    lb_policy least_conn
+    health_uri /api/health
+    health_interval 10s
+    lb_try_duration 5s
+  }
+}
